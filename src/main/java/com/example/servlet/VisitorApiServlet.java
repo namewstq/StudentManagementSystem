@@ -26,7 +26,7 @@ import java.util.*;
 @WebServlet("/api/visitor/*")
 public class VisitorApiServlet extends HttpServlet {
     
-    private static final String AES_KEY = "1234567890123456"; // AES加密密钥（16字节）
+    private static final String AES_KEY = "SmartDormAES2024!"; // AES加密密钥（16字节）
     private static final String QR_SIGNATURE_SECRET = "VisitorQRSecret2026"; // 二维码签名密钥
     
     private final VisitorAppointmentDAO visitorDAO = new VisitorAppointmentDAO();

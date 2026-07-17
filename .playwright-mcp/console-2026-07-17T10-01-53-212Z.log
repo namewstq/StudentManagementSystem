@@ -1,7 +1,0 @@
-[   37533ms] [VERBOSE] [DOM] Input elements should have autocomplete attributes (suggested: "current-password"): (More info: https://goo.gl/9p2vKq) %o @ http://localhost:8081/StudentManagementSystem-1.0-SNAPSHOT/:0
-[   71989ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ http://localhost:8081/StudentManagementSystem_war/api/login:0
-[   71989ms] [ERROR] 登录请求失败: SyntaxError: Unexpected token '<', "<!doctype "... is not valid JSON @ http://localhost:8081/StudentManagementSystem-1.0-SNAPSHOT/:179
-[   77259ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ http://localhost:8081/StudentManagementSystem_war/api/login:0
-[   77259ms] [ERROR] 登录请求失败: SyntaxError: Unexpected token '<', "<!doctype "... is not valid JSON @ http://localhost:8081/StudentManagementSystem-1.0-SNAPSHOT/:179
-[   84084ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ http://localhost:8081/StudentManagementSystem_war/api/login:0
-[   84085ms] [ERROR] 登录请求失败: SyntaxError: Unexpected token '<', "<!doctype "... is not valid JSON @ http://localhost:8081/StudentManagementSystem-1.0-SNAPSHOT/:179

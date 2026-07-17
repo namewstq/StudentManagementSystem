@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
 <head>
-    <title>登录 - 攀枝花学院智慧公寓</title>
+    <title>登录 - 智慧公寓</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/validate.js"></script>
     <script src="js/token-manager.js"></script>
@@ -76,7 +76,7 @@
 <div class="container">
     <div class="login-card">
         <h2>🏠 智慧公寓管理系统</h2>
-        <p class="system-name">攀枝花学院</p>
+        <p class="system-name">智慧公寓管理系统</p>
         <form id="loginForm">
             <div class="form-group">
                 <label for="username">用户名（学号/工号）</label>

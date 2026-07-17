@@ -178,7 +178,7 @@
     
         <div class="page-header">
             <h1>🏢 智慧公寓管理系统</h1>
-            <p>攀枝花学院 - 数字化公寓管理平台 | 欢迎，<%= currentUser.getName() %></p>
+            <p>智慧公寓管理平台 | 欢迎，<%= currentUser.getName() %></p>
         </div>
         
         <div id="statsContainer" class="stats-grid">

@@ -14,7 +14,7 @@ import java.util.Map;
  */
 public class JwtUtil {
     // 密钥（生产环境应该从配置文件读取）
-    private static final String SECRET_KEY = "SmartDormitorySecretKey2024ForPanzhihuaUniversity";
+    private static final String SECRET_KEY = "SmartDormitorySecretKey2024ForDevEnvironment";
     private static final SecretKey KEY = Keys.hmacShaKeyFor(SECRET_KEY.getBytes(StandardCharsets.UTF_8));
     
     // Access Token过期时间（默认2小时）

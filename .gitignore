@@ -36,3 +36,10 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Config ###
+src/main/resources/db.properties
+*.log
+
+### Playwright MCP Cache ###
+.playwright-mcp/
