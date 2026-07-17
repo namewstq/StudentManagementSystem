@@ -1,0 +1,19 @@
+- generic [ref=e3]:
+  - heading "🏠 智慧公寓管理系统" [level=2] [ref=e4]
+  - paragraph [ref=e5]: 攀枝花学院
+  - generic [ref=e6]:
+    - generic [ref=e7]:
+      - generic [ref=e8]: 用户名（学号/工号）
+      - textbox "用户名（学号/工号）" [ref=e9]:
+        - /placeholder: 请输入学号或工号
+    - generic [ref=e10]:
+      - generic [ref=e11]: 密码
+      - textbox "密码" [ref=e12]:
+        - /placeholder: 请输入密码
+    - generic [ref=e13]:
+      - checkbox "记住我 (三天免登录)" [ref=e14]
+      - generic [ref=e15]: 记住我 (三天免登录)
+    - button "登录" [ref=e16] [cursor=pointer]
+  - generic [ref=e17]:
+    - strong [ref=e18]: 测试账号：
+    - text: 学生：20210001 / student123 维修：repair001 / repair123 管理：admin / admin123

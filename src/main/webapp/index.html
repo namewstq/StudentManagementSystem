@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>攀枝花学院智慧公寓系统</title>
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Element Plus -->
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <script src="https://unpkg.com/element-plus"></script>
+    <!-- Element Plus Icons -->
+    <script src="https://unpkg.com/@element-plus/icons-vue"></script>
+    <!-- Axios -->
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f7fa;
+        }
+        
+        #app {
+            min-height: 100vh;
+        }
+        
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            width: 400px;
+        }
+        
+        .login-title {
+            text-align: center;
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        
+        .main-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 200px;
+            background: #304156;
+            color: white;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .page-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card {
+            display: inline-block;
+            width: calc(25% - 15px);
+            margin-right: 20px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+            
+            .stat-card {
+                width: 100%;
+            }
+            
+            .login-box {
+                width: 90%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 登录页面 -->
+        <div v-if="!isLoggedIn" class="login-container">
+            <div class="login-box">
+                <h2 class="login-title">攀枝花学院智慧公寓</h2>
+                <el-form :model="loginForm" :rules="loginRules" ref="loginFormRef">
+                    <el-form-item prop="username">
+                        <el-input 
+                            v-model="loginForm.username" 
+                            placeholder="请输入学号/工号"
+                            prefix-icon="User"
+                            size="large"
+                        ></el-input>
+                    </el-form-item>
+                    <el-form-item prop="password">
+                        <el-input 
+                            v-model="loginForm.password" 
+                            type="password"
+                            placeholder="请输入密码"
+                            prefix-icon="Lock"
+                            size="large"
+                            show-password
+                            @keyup.enter="handleLogin"
+                        ></el-input>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-button 
+                            type="primary" 
+                            @click="handleLogin"
+                            :loading="loginLoading"
+                            style="width: 100%"
+                            size="large"
+                        >
+                            登录
+                        </el-button>
+                    </el-form-item>
+                </el-form>
+                <div style="margin-top: 20px; color: #999; font-size: 12px;">
+                    <p>测试账号：</p>
+                    <p>学生：20210001 / student123</p>
+                    <p>维修：repair001 / repair123</p>
+                    <p>管理员：admin / admin123</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 主页面 -->
+        <div v-else class="main-container">
+            <!-- 侧边栏 -->
+            <div class="sidebar">
+                <el-menu
+                    :default-active="currentMenu"
+                    background-color="#304156"
+                    text-color="#bfcbd9"
+                    active-text-color="#409EFF"
+                    @select="handleMenuSelect"
+                >
+                    <template v-for="menu in menus" :key="menu.index">
+                        <el-menu-item :index="menu.index">
+                            <el-icon><component :is="menu.icon"></component></el-icon>
+                            <span>{{ menu.title }}</span>
+                        </el-menu-item>
+                    </template>
+                </el-menu>
+            </div>
+            
+            <!-- 主内容区 -->
+            <div style="flex: 1;">
+                <!-- 顶部栏 -->
+                <div class="header">
+                    <div class="page-title">{{ currentPageTitle }}</div>
+                    <div>
+                        <el-tag type="success">{{ userRoleName }}</el-tag>
+                        <span style="margin-left: 10px;">{{ userInfo.name }}</span>
+                        <el-button type="danger" size="small" @click="handleLogout" style="margin-left: 10px">
+                            退出登录
+                        </el-button>
+                    </div>
+                </div>
+                
+                <!-- 内容区域 -->
+                <div class="main-content">
+                    <!-- 学生端 - 我的报修 -->
+                    <div v-if="currentMenu === 'student-repair'">
+                        <div class="card">
+                            <el-button type="primary" @click="showRepairDialog = true">
+                                <el-icon><Plus /></el-icon>
+                                提交报修
+                            </el-button>
+                        </div>
+                        
+                        <div class="card">
+                            <el-table :data="repairList" stripe>
+                                <el-table-column prop="id" label="工单号" width="100"></el-table-column>
+                                <el-table-column prop="category" label="类型" width="100">
+                                    <template #default="{ row }">
+                                        {{ getCategoryName(row.category) }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="description" label="描述"></el-table-column>
+                                <el-table-column prop="status" label="状态" width="100">
+                                    <template #default="{ row }">
+                                        <el-tag :type="getStatusType(row.status)">
+                                            {{ getStatusName(row.status) }}
+                                        </el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="createTime" label="创建时间" width="180"></el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+                    
+                    <!-- 学生端 - 水电账单 -->
+                    <div v-if="currentMenu === 'student-bill'">
+                        <div class="card">
+                            <el-table :data="billList" stripe>
+                                <el-table-column prop="period" label="账期" width="100"></el-table-column>
+                                <el-table-column prop="waterUsage" label="用水量(吨)" width="120"></el-table-column>
+                                <el-table-column prop="elecUsage" label="用电量(度)" width="120"></el-table-column>
+                                <el-table-column prop="totalAmount" label="金额(元)" width="100"></el-table-column>
+                                <el-table-column prop="payStatus" label="状态" width="100">
+                                    <template #default="{ row }">
+                                        <el-tag :type="row.payStatus === 1 ? 'success' : (row.payStatus === 2 ? 'danger' : 'warning')">
+                                            {{ getPayStatusName(row.payStatus) }}
+                                        </el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="150">
+                                    <template #default="{ row }">
+                                        <el-button 
+                                            v-if="row.payStatus === 0 || row.payStatus === 2"
+                                            type="primary" 
+                                            size="small"
+                                            @click="handlePayBill(row)"
+                                        >
+                                            缴费
+                                        </el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+                    
+                    <!-- 学生端 - 信用积分 -->
+                    <div v-if="currentMenu === 'student-credit'">
+                        <div class="card">
+                            <el-descriptions title="信用信息" :column="2" border>
+                                <el-descriptions-item label="当前积分">
+                                    <el-tag type="success" size="large">{{ creditInfo.score }}</el-tag>
+                                </el-descriptions-item>
+                                <el-descriptions-item label="等级">
+                                    <el-tag type="warning">{{ creditInfo.level }}</el-tag>
+                                </el-descriptions-item>
+                                <el-descriptions-item label="状态">
+                                    <el-tag :type="creditInfo.limitStatus === 0 ? 'success' : 'danger'">
+                                        {{ creditInfo.limitStatus === 0 ? '正常' : '受限' }}
+                                    </el-tag>
+                                </el-descriptions-item>
+                            </el-descriptions>
+                        </div>
+                        
+                        <div class="card">
+                            <h3 style="margin-bottom: 15px;">积分变更日志</h3>
+                            <el-table :data="creditLogList" stripe>
+                                <el-table-column prop="changeType" label="类型" width="120">
+                                    <template #default="{ row }">
+                                        {{ getChangeTypeName(row.changeType) }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="changeValue" label="变更值" width="100">
+                                    <template #default="{ row }">
+                                        <span :style="{ color: row.changeValue > 0 ? 'green' : 'red' }">
+                                            {{ row.changeValue > 0 ? '+' : '' }}{{ row.changeValue }}
+                                        </span>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="beforeScore" label="变更前" width="100"></el-table-column>
+                                <el-table-column prop="afterScore" label="变更后" width="100"></el-table-column>
+                                <el-table-column prop="reason" label="原因"></el-table-column>
+                                <el-table-column prop="createTime" label="时间" width="180"></el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+                    
+                    <!-- 维修人员端 - 工单列表 -->
+                    <div v-if="currentMenu === 'repair-list'">
+                        <div class="card">
+                            <el-table :data="repairOrderList" stripe>
+                                <el-table-column prop="id" label="工单号" width="100"></el-table-column>
+                                <el-table-column prop="studentName" label="学生" width="100"></el-table-column>
+                                <el-table-column prop="dormitoryNo" label="宿舍" width="120"></el-table-column>
+                                <el-table-column prop="category" label="类型" width="100">
+                                    <template #default="{ row }">
+                                        {{ getCategoryName(row.category) }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="description" label="描述"></el-table-column>
+                                <el-table-column prop="status" label="状态" width="100">
+                                    <template #default="{ row }">
+                                        <el-tag :type="getStatusType(row.status)">
+                                            {{ getStatusName(row.status) }}
+                                        </el-tag>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="200">
+                                    <template #default="{ row }">
+                                        <el-button 
+                                            v-if="row.status === 'PENDING'"
+                                            type="primary" 
+                                            size="small"
+                                            @click="handleAcceptRepair(row.id)"
+                                        >
+                                            接单
+                                        </el-button>
+                                        <el-button 
+                                            v-if="row.status === 'ASSIGNED' || row.status === 'IN_PROGRESS'"
+                                            type="success" 
+                                            size="small"
+                                            @click="handleCompleteRepair(row.id)"
+                                        >
+                                            完工
+                                        </el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                        </div>
+                    </div>
+                    
+                    <!-- 管理员端 - 仪表盘 -->
+                    <div v-if="currentMenu === 'admin-dashboard'">
+                        <div class="card">
+                            <el-row :gutter="20">
+                                <el-col :span="6" class="stat-card">
+                                    <el-statistic title="入住率" :value="dashboardStats.occupancyRate">
+                                        <template #suffix>%</template>
+                                    </el-statistic>
+                                </el-col>
+                                <el-col :span="6" class="stat-card">
+                                    <el-statistic title="待处理工单" :value="dashboardStats.pendingRepairs"></el-statistic>
+                                </el-col>
+                                <el-col :span="6" class="stat-card">
+                                    <el-statistic title="待处理违章" :value="dashboardStats.pendingViolations"></el-statistic>
+                                </el-col>
+                                <el-col :span="6" class="stat-card">
+                                    <el-statistic title="缴费率" :value="dashboardStats.paymentRate">
+                                        <template #suffix>%</template>
+                                    </el-statistic>
+                                </el-col>
+                            </el-row>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 报修对话框 -->
+        <el-dialog v-model="showRepairDialog" title="提交报修" width="600px">
+            <el-form :model="repairForm" label-width="100px">
+                <el-form-item label="故障类型" required>
+                    <el-select v-model="repairForm.category" placeholder="请选择">
+                        <el-option label="电力" value="ELECTRICITY"></el-option>
+                        <el-option label="水务" value="WATER"></el-option>
+                        <el-option label="家具" value="FURNITURE"></el-option>
+                        <el-option label="门窗" value="DOOR_WINDOW"></el-option>
+                        <el-option label="网络" value="NETWORK"></el-option>
+                        <el-option label="其他" value="OTHER"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="问题描述" required>
+                    <el-input 
+                        v-model="repairForm.description" 
+                        type="textarea" 
+                        :rows="4"
+                        placeholder="请详细描述问题"
+                    ></el-input>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="showRepairDialog = false">取消</el-button>
+                <el-button type="primary" @click="handleSubmitRepair">提交</el-button>
+            </template>
+        </el-dialog>
+    </div>
+
+    <script>
+        const { createApp, ref, reactive, computed, onMounted } = Vue;
+        const { ElMessage, ElMessageBox } = ElementPlus;
+        
+        const app = createApp({
+            setup() {
+                // 状态
+                const isLoggedIn = ref(false);
+                const loginLoading = ref(false);
+                const currentMenu = ref('');
+                const showRepairDialog = ref(false);
+                
+                // 用户信息
+                const userInfo = reactive({
+                    id: 0,
+                    username: '',
+                    name: '',
+                    role: '',
+                    dormitoryNo: '',
+                    department: ''
+                });
+                
+                // 登录表单
+                const loginForm = reactive({
+                    username: '',
+                    password: ''
+                });
+                
+                const loginRules = {
+                    username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+                    password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+                };
+                
+                // 报修表单
+                const repairForm = reactive({
+                    category: '',
+                    description: ''
+                });
+                
+                // 数据列表
+                const repairList = ref([]);
+                const billList = ref([]);
+                const creditInfo = reactive({ score: 100, level: 'A', limitStatus: 0 });
+                const creditLogList = ref([]);
+                const repairOrderList = ref([]);
+                
+                // 仪表盘统计
+                const dashboardStats = reactive({
+                    occupancyRate: 85,
+                    pendingRepairs: 12,
+                    pendingViolations: 3,
+                    paymentRate: 92
+                });
+                
+                // 菜单配置
+                const menus = computed(() => {
+                    if (userInfo.role === 'STUDENT') {
+                        return [
+                            { index: 'student-repair', title: '我的报修', icon: 'Tools' },
+                            { index: 'student-bill', title: '水电账单', icon: 'Document' },
+                            { index: 'student-credit', title: '信用积分', icon: 'Star' },
+                            { index: 'student-announcement', title: '公告查看', icon: 'Bell' }
+                        ];
+                    } else if (userInfo.role === 'REPAIR') {
+                        return [
+                            { index: 'repair-list', title: '工单列表', icon: 'List' },
+                            { index: 'repair-history', title: '历史记录', icon: 'Clock' }
+                        ];
+                    } else if (userInfo.role === 'ADMIN') {
+                        return [
+                            { index: 'admin-dashboard', title: '仪表盘', icon: 'DataAnalysis' },
+                            { index: 'admin-violation', title: '违章管理', icon: 'Warning' },
+                            { index: 'admin-repair', title: '工单调度', icon: 'Tools' },
+                            { index: 'admin-bill', title: '财务对账', icon: 'Money' },
+                            { index: 'admin-announcement', title: '公告管理', icon: 'Bell' }
+                        ];
+                    }
+                    return [];
+                });
+                
+                // 当前页面标题
+                const currentPageTitle = computed(() => {
+                    const menu = menus.value.find(m => m.index === currentMenu.value);
+                    return menu ? menu.title : '首页';
+                });
+                
+                // 用户角色名称
+                const userRoleName = computed(() => {
+                    const roles = {
+                        'STUDENT': '学生',
+                        'REPAIR': '维修人员',
+                        'ADMIN': '管理员'
+                    };
+                    return roles[userInfo.role] || '';
+                });
+                
+                // API基础URL
+                const API_BASE = 'http://localhost:8080/api';
+                
+                // 设置axios默认headers
+                const setupAxios = () => {
+                    const token = localStorage.getItem('accessToken');
+                    if (token) {
+                        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+                    }
+                };
+                
+                // 登录
+                const handleLogin = async () => {
+                    loginLoading.value = true;
+                    try {
+                        const response = await axios.post(`${API_BASE}/login`, {
+                            username: loginForm.username,
+                            password: loginForm.password
+                        });
+                        
+                        if (response.data.code === 200) {
+                            const data = response.data.data;
+                            localStorage.setItem('accessToken', data.accessToken);
+                            localStorage.setItem('refreshToken', data.refreshToken);
+                            Object.assign(userInfo, data.user);
+                            isLoggedIn.value = true;
+                            setupAxios();
+                            
+                            // 根据角色设置默认菜单
+                            if (userInfo.role === 'STUDENT') {
+                                currentMenu.value = 'student-repair';
+                            } else if (userInfo.role === 'REPAIR') {
+                                currentMenu.value = 'repair-list';
+                            } else if (userInfo.role === 'ADMIN') {
+                                currentMenu.value = 'admin-dashboard';
+                            }
+                            
+                            ElMessage.success('登录成功');
+                            loadData();
+                        }
+                    } catch (error) {
+                        ElMessage.error(error.response?.data?.message || '登录失败');
+                    } finally {
+                        loginLoading.value = false;
+                    }
+                };
+                
+                // 退出登录
+                const handleLogout = () => {
+                    localStorage.removeItem('accessToken');
+                    localStorage.removeItem('refreshToken');
+                    isLoggedIn.value = false;
+                    Object.keys(userInfo).forEach(key => delete userInfo[key]);
+                };
+                
+                // 菜单选择
+                const handleMenuSelect = (index) => {
+                    currentMenu.value = index;
+                    loadData();
+                };
+                
+                // 加载数据
+                const loadData = async () => {
+                    if (currentMenu.value === 'student-repair') {
+                        await loadMyRepairs();
+                    } else if (currentMenu.value === 'student-bill') {
+                        await loadBills();
+                    } else if (currentMenu.value === 'student-credit') {
+                        await loadCredit();
+                    } else if (currentMenu.value === 'repair-list') {
+                        await loadRepairOrders();
+                    }
+                };
+                
+                // 加载我的报修
+                const loadMyRepairs = async () => {
+                    try {
+                        const response = await axios.get(`${API_BASE}/repair/my`);
+                        if (response.data.code === 200) {
+                            repairList.value = response.data.data;
+                        }
+                    } catch (error) {
+                        console.error('加载报修列表失败:', error);
+                    }
+                };
+                
+                // 提交报修
+                const handleSubmitRepair = async () => {
+                    if (!repairForm.category || !repairForm.description) {
+                        ElMessage.warning('请填写完整信息');
+                        return;
+                    }
+                    
+                    try {
+                        const response = await axios.post(`${API_BASE}/repair/submit`, {
+                            category: repairForm.category,
+                            description: repairForm.description
+                        });
+                        
+                        if (response.data.code === 200) {
+                            ElMessage.success('报修提交成功');
+                            showRepairDialog.value = false;
+                            Object.assign(repairForm, { category: '', description: '' });
+                            await loadMyRepairs();
+                        }
+                    } catch (error) {
+                        ElMessage.error(error.response?.data?.message || '提交失败');
+                    }
+                };
+                
+                // 加载账单
+                const loadBills = async () => {
+                    try {
+                        const response = await axios.get(`${API_BASE}/bills/my`);
+                        if (response.data.code === 200) {
+                            billList.value = response.data.data;
+                        }
+                    } catch (error) {
+                        console.error('加载账单失败:', error);
+                    }
+                };
+                
+                // 缴费
+                const handlePayBill = async (bill) => {
+                    try {
+                        const response = await axios.post(`${API_BASE}/payment/pay`, {
+                            billId: bill.id,
+                            payMethod: 'WECHAT'
+                        });
+                        
+                        if (response.data.code === 200) {
+                            ElMessage.success('缴费成功');
+                            await loadBills();
+                        }
+                    } catch (error) {
+                        ElMessage.error(error.response?.data?.message || '缴费失败');
+                    }
+                };
+                
+                // 加载信用信息
+                const loadCredit = async () => {
+                    try {
+                        const response = await axios.get(`${API_BASE}/credit/my`);
+                        if (response.data.code === 200) {
+                            Object.assign(creditInfo, response.data.data.credit);
+                            creditLogList.value = response.data.data.logs;
+                        }
+                    } catch (error) {
+                        console.error('加载信用信息失败:', error);
+                    }
+                };
+                
+                // 加载工单列表（维修人员）
+                const loadRepairOrders = async () => {
+                    try {
+                        const response = await axios.get(`${API_BASE}/repair/all`);
+                        if (response.data.code === 200) {
+                            repairOrderList.value = response.data.data;
+                        }
+                    } catch (error) {
+                        console.error('加载工单列表失败:', error);
+                    }
+                };
+                
+                // 接单
+                const handleAcceptRepair = async (id) => {
+                    try {
+                        const response = await axios.put(`${API_BASE}/repair/${id}/status`, {
+                            status: 'ASSIGNED'
+                        });
+                        
+                        if (response.data.code === 200) {
+                            ElMessage.success('接单成功');
+                            await loadRepairOrders();
+                        }
+                    } catch (error) {
+                        ElMessage.error(error.response?.data?.message || '操作失败');
+                    }
+                };
+                
+                // 完工
+                const handleCompleteRepair = async (id) => {
+                    try {
+                        const response = await axios.put(`${API_BASE}/repair/${id}/status`, {
+                            status: 'COMPLETED'
+                        });
+                        
+                        if (response.data.code === 200) {
+                            ElMessage.success('完工成功');
+                            await loadRepairOrders();
+                        }
+                    } catch (error) {
+                        ElMessage.error(error.response?.data?.message || '操作失败');
+                    }
+                };
+                
+                // 工具函数
+                const getCategoryName = (category) => {
+                    const map = {
+                        'ELECTRICITY': '电力',
+                        'WATER': '水务',
+                        'FURNITURE': '家具',
+                        'DOOR_WINDOW': '门窗',
+                        'NETWORK': '网络',
+                        'OTHER': '其他'
+                    };
+                    return map[category] || category;
+                };
+                
+                const getStatusName = (status) => {
+                    const map = {
+                        'PENDING': '待处理',
+                        'ASSIGNED': '已指派',
+                        'IN_PROGRESS': '维修中',
+                        'COMPLETED': '已完成',
+                        'CANCELLED': '已取消'
+                    };
+                    return map[status] || status;
+                };
+                
+                const getStatusType = (status) => {
+                    const map = {
+                        'PENDING': 'warning',
+                        'ASSIGNED': 'primary',
+                        'IN_PROGRESS': 'info',
+                        'COMPLETED': 'success',
+                        'CANCELLED': 'danger'
+                    };
+                    return map[status] || '';
+                };
+                
+                const getPayStatusName = (status) => {
+                    const map = { 0: '待缴费', 1: '已缴费', 2: '逾期' };
+                    return map[status] || '未知';
+                };
+                
+                const getChangeTypeName = (type) => {
+                    const map = {
+                        'VIOLATION': '违章扣分',
+                        'REWARD': '奖励加分',
+                        'PAYMENT': '缴费加分',
+                        'REPAIR': '报修加分',
+                        'OTHER': '其他'
+                    };
+                    return map[type] || type;
+                };
+                
+                // 初始化
+                onMounted(() => {
+                    const token = localStorage.getItem('accessToken');
+                    if (token) {
+                        setupAxios();
+                        // TODO: 验证token有效性
+                        isLoggedIn.value = true;
+                        // 从localStorage恢复用户信息
+                        const savedUser = localStorage.getItem('userInfo');
+                        if (savedUser) {
+                            Object.assign(userInfo, JSON.parse(savedUser));
+                        }
+                    }
+                });
+                
+                return {
+                    isLoggedIn,
+                    loginLoading,
+                    loginForm,
+                    loginRules,
+                    userInfo,
+                    currentMenu,
+                    menus,
+                    currentPageTitle,
+                    userRoleName,
+                    repairForm,
+                    showRepairDialog,
+                    repairList,
+                    billList,
+                    creditInfo,
+                    creditLogList,
+                    repairOrderList,
+                    dashboardStats,
+                    handleLogin,
+                    handleLogout,
+                    handleMenuSelect,
+                    handleSubmitRepair,
+                    handlePayBill,
+                    handleAcceptRepair,
+                    handleCompleteRepair,
+                    getCategoryName,
+                    getStatusName,
+                    getStatusType,
+                    getPayStatusName,
+                    getChangeTypeName
+                };
+            }
+        });
+        
+        // 注册Element Plus图标
+        for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+            app.component(key, component);
+        }
+        
+        app.use(ElementPlus);
+        app.mount('#app');
+    </script>
+</body>
+</html>
